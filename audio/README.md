@@ -35,6 +35,8 @@ Optional settings:
 
     -DAUDIO_PULSE_APP_NAME="\"name\"" – name shown in the volume mixer
     -DAUDIO_PULSE_LATENCY_MS=50 – server-side buffer length
+    -DAUDIO_PULSE_PERIOD_MS=20 – how much the server takes at a time
+        (default: the server decides from the buffer length)
 
 audio_write() waits only until the server has room for more audio,
 the same way a write to /dev/dsp waits.
@@ -42,8 +44,9 @@ the same way a write to /dev/dsp waits.
 Output delay
     audio_queued_frames() – frames written but not yet played, in the
         caller's frames (at the caller's rate, also when resampling),
-        or -1 if the backend cannot tell (Pulse, for now)
-    audio_fragment_frames() – the OSS fragment in caller frames, or 0
+        or -1 if the backend cannot tell
+    audio_fragment_frames() – the OSS fragment, or the part the Pulse
+        server keeps itself, in caller frames; 0 if none
 A program that times pictures to the sound (a music visualiser, a
 player with a moving cursor) uses these: what is heard now is what
 was written audio_queued_frames() ago. Many OSS drivers only update
@@ -60,6 +63,21 @@ up to one fragment more. A program that keeps only a little audio
 queued should therefore keep audio_fragment_frames() more than it
 aims for, or the device may run dry while a fragment is filling.
 -DAUDIO_DEBUG (or -DDEBUG_TIMING) prints the buffer the driver chose.
+
+Pulse delay: audio_queued_frames() asks the server (the latency query
+libpulse uses) at most every 10 ms and counts from its answer in
+between. The server's buffer has two parts: the stream buffer, where
+writes go, and the part it keeps itself in front of the device
+(audio_fragment_frames()). A write waits when the stream buffer is
+full. With the default settings the server splits
+AUDIO_PULSE_LATENCY_MS about in half between them (PipeWire: 50 ms
+gives about 28 + 22 ms), so a program that keeps a target amount
+queued and must not wait in audio_write() needs
+AUDIO_PULSE_LATENCY_MS well above target + audio_fragment_frames().
+With AUDIO_PULSE_PERIOD_MS set, the server keeps only that much itself
+and the whole AUDIO_PULSE_LATENCY_MS is stream buffer, which gives a
+lower delay for the same room: midiero keeps 70 ms + one period queued
+with -DAUDIO_PULSE_LATENCY_MS=120 -DAUDIO_PULSE_PERIOD_MS=20.
 
 Closing
     audio_close() – plays out the buffered audio, then closes

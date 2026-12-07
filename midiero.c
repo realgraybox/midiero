@@ -79,6 +79,9 @@
 // An OSS driver may report up to one fragment more than is really queued (see
 // audio_fragment_frames), so that much is added. Normally a few ms; with drivers
 // that pick huge fragments (seen: 512 ms) this keeps the sound card fed.
+// On Pulse it is the part the server keeps itself (AUDIO_PULSE_PERIOD_MS in the
+// Makefile); AUDIO_PULSE_LATENCY_MS must leave room above this target, or every
+// write waits.
 #define QUEUE_TARGET()		(TARGET_QUEUE_FRAMES + audio_fragment_frames())
 #else
 // Threaded build: the audio thread is paced by its blocking writes. A driver with

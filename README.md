@@ -19,7 +19,7 @@ Not related to SpyderTL/MidiHero, a Windows practice utility for isolating instr
 - **Dynamic Window Rescaling:** Seamlessly handles window resizing, maximizing, and full-screen modes. On a large screen everything grows together - text, sidebar, staff, notes and lines - so a 4K monitor shows the same layout as an 800x600 window, only bigger. The size follows the window automatically, or is chosen with `+` / `-`.
 - **Per-Channel Track Control:** Mute or solo any of the 16 MIDI channels in real-time to isolate specific instruments (e.g., piano melodies or basslines).
 - **Dynamic Instrument Legend:** A built-in sidebar displays active SoundFont/AdLib preset names for each track in real-time, matching the color codes of the cascading notes.
-- **Embedded SoundBank & Hot-Swapping:** Operates out-of-the-box with a built-in lightweight patch bank (Nokia fallback), while supporting on-the-fly loading of external `.mid` and `.sf2` files via a native Xlib file chooser.
+- **Built-in SoundBank & Hot-Swapping:** Operates out-of-the-box with a built-in General MIDI bank - mmidi v1's bank of synthesized waves (no recorded samples, public domain), made in memory at start-up in about 0.2 s instead of being embedded - while supporting on-the-fly loading of external `.mid` and `.sf2` files via a native Xlib file chooser.
 - **Playback Controls:** Pause, play, and adjust playback speeds in real-time without altering the audio pitch.
 
 ## Controls
@@ -45,7 +45,7 @@ midiero is crafted to be completely independent of bloated desktop frameworks (l
 
 - **Graphics & Input:** Pure X11 / Xlib
 - **Text:** [xbmfont](https://github.com/realgraybox/xbmfont) (bundled in `xbmfont/`, zlib licensed; the fonts are the public-domain X11 misc-fixed fonts): the font is built into the program, so midiero looks the same on every X server, and song and file names in UTF-8 or old 8-bit encodings show right.
-- **MIDI Parsing and Sound Synthesis:** [mmidi](https://github.com/realgraybox/mmidi) (its `v2/` engine, bundled in `mmidi/`, zlib licensed): Standard MIDI files of format 0, 1 and 2 (format 2 sequences back to back) and RIFF RMID, a SoundFont 2 synthesizer with the bank's own per-instrument reverb and chorus, built `.sf2`-only (`-DMM_NO_MODELS`). midiero reads the song's events from mmidi once and runs its own sequencer, so pause, speed and the note display work as before.
+- **MIDI Parsing and Sound Synthesis:** [mmidi](https://github.com/realgraybox/mmidi) (its `v2/` engine, bundled in `mmidi/`, zlib licensed): Standard MIDI files of format 0, 1 and 2 (format 2 sequences back to back) and RIFF RMID, a SoundFont 2 synthesizer with the bank's own per-instrument reverb and chorus, built `.sf2`-only (`-DMM_NO_MODELS`). The built-in bank comes from mmidi's `v1/` bank generator (`mksf2_bank()`, bundled in `mmidi/v1bank/`): the same bank as `mksf2` writes, about 70 KB of code and tables instead of a 487 KB `.sf2`. midiero reads the song's events from mmidi once and runs its own sequencer, so pause, speed and the note display work as before.
 - **Audio Output:** OSS and/or TinyALSA
 
 ## Installation & Compilation

@@ -33,7 +33,7 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 #include "audio.h"
-#include "bank.h"
+#include "mksf2.h"	// the built-in bank: mmidi v1's GM bank, made at start-up (mmidi/v1bank/)
 
 #ifdef THREAD
 #include <pthread.h>
@@ -118,7 +118,7 @@ bool g_channels_enabled[16];
 
 
 char g_nuvaerende_midi_navn[256] = "No MIDI loaded - Use key [L]";
-char g_nuvaerende_sf2_navn[256]  = "Build in Nokia Bank (Default)";
+char g_nuvaerende_sf2_navn[256]  = "Built-in mmidi Bank (Default)";
 
 bool g_node_mode = true; 	// True = Node mode, False = Hero mode
 bool g_show_bars = false; 	// True = show duration bars, False = hide them
@@ -857,11 +857,22 @@ static void song_free(song_t* song) {
     song->count = 0;
 }
 
+// The built-in bank: mmidi v1's General MIDI bank (synthesized waves, public
+// domain), made as an .sf2 in memory - about 0.2 s - instead of embedding one.
+// Same as "mksf2 bank.sf2" in mmidi v1.
+static int load_builtin_bank(mm_synth* s) {
+    size_t size;
+    unsigned char* sf2 = mksf2_bank(44100, 1, &size);
+    int rc = sf2 ? mm_load_bank_mem(s, sf2, size) : -1;
+    free(sf2);  // mmidi copies the samples
+    return rc;
+}
+
 // A synth for a bank, at the output format: sti == NULL means the built-in bank
 static mm_synth* lav_synth(const char* sti) {
     mm_synth* s = mm_create(SAMPLE_RATE);
     if (!s) return NULL;
-    if ((sti ? mm_load_bank(s, sti) : mm_load_bank_mem(s, Nokia_6230i_RM_72__sf2, Nokia_6230i_RM_72__sf2_len)) < 0) {
+    if ((sti ? mm_load_bank(s, sti) : load_builtin_bank(s)) < 0) {
         mm_free(s);
         return NULL;
     }
@@ -878,7 +889,7 @@ void skift_soundfont(const char* sti, mm_synth** nuvaerende_synth, const song_t*
 
     if (sti == NULL) {
         ny_synth = lav_synth(NULL);
-        snprintf(g_nuvaerende_sf2_navn, sizeof(g_nuvaerende_sf2_navn), "Built-in Nokia Bank (Default)");
+        snprintf(g_nuvaerende_sf2_navn, sizeof(g_nuvaerende_sf2_navn), "Built-in mmidi Bank (Default)");
     } else {
         ny_synth = lav_synth(sti);
         if (!ny_synth) {
@@ -1011,7 +1022,7 @@ int main(int argc, char *argv[]) {
     if (argc >= 3) {
         skift_soundfont(argv[2], &g_synth, &g_song, 0);
     } else {
-        skift_soundfont(NULL, &g_synth, &g_song, 0); // Uses the embedded Nokia bank automatically
+        skift_soundfont(NULL, &g_synth, &g_song, 0); // the built-in mmidi bank
     }
     if (!g_synth) {
         audio_close();

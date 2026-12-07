@@ -33,7 +33,7 @@ $(error Unsupported target: $(TARGET_MACHINE))
 
 endif
 
-SRCS = midiero.c mmidi/mmidi.c mmidi/mmmodel.c audio/audio.c audio/pcm.c
+SRCS = midiero.c mmidi/mmidi.c mmidi/mmmodel.c mmidi/v1bank/mksf2.c audio/audio.c audio/pcm.c
 
 OBJS= $(SRCS:.c=.o)
 
@@ -41,10 +41,13 @@ TARGET = midiero
 
 CFLAGS += -Os -Wall -Wshadow -Wextra -Wno-deprecated-declarations \
 			--std=gnu99 -ffunction-sections -fdata-sections \
-			-I./audio -I./xfileselect -I./mmidi -I./xbmfont -DAUDIO_HAVE_PULSE -DAUDIO_PULSE_APP_NAME="\"midiero\"" -DAUDIO_HAVE_OSS -DAUDIO_HAVE_TINYALSA \
+			-I./audio -I./xfileselect -I./mmidi -I./mmidi/v1bank -I./xbmfont -DAUDIO_HAVE_PULSE -DAUDIO_PULSE_APP_NAME="\"midiero\"" -DAUDIO_HAVE_OSS -DAUDIO_HAVE_TINYALSA \
 			-DMM_NO_MODELS -DMM_NO_OSS
 # mmidi (mmidi/): .sf2 banks only, midiero has its own audio output. More
 # options (-DMM_NO_REVERB, -DMM_NO_CHORUS, -DMAXVOICE=n): see mmidi/README.md.
+# The built-in bank is made at start-up by mmidi v1's bank generator
+# (mmidi/v1bank/, no main()); its tables use short initializers, so that
+# warning is off for it.
 			
 # make DEBUG_TIMING=1 : the single-threaded build prints main-loop/audio timing to stderr
 ifeq ($(DEBUG_TIMING),1)
@@ -71,11 +74,9 @@ override CFLAGS += $(ARCH_CFLAGS)
 
 all:  $(TARGET)
 
-bank.h: Nokia_6230i_RM-72_.sf2
-	xxd -i Nokia_6230i_RM-72_.sf2 bank.h
-
-# midiero.c includes the generated bank.h (also correct with make -j)
-midiero.o: bank.h
+mmidi/v1bank/mksf2.o: CFLAGS += -DMKSF2_NO_MAIN -Wno-missing-field-initializers
+mmidi/v1bank/mksf2.o midiero.o: mmidi/v1bank/mksf2.h
+mmidi/v1bank/mksf2.o: mmidi/v1bank/gm_tables.h
 
 $(TARGET): $(OBJS)
 	$(CC) -o $@ $^ $(LDFLAGS) $(CFLAGS)
@@ -85,5 +86,5 @@ install: $(TARGET)
 	install -m 755 $(TARGET) $(DESTDIR)$(BINDIR)/
 
 clean:
-	rm -f $(TARGET) $(OBJS) bank.h
+	rm -f $(TARGET) $(OBJS)
 

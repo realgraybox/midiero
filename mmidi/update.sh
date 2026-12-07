@@ -53,6 +53,28 @@ fi
 old=$(api "$dir/mmidi.h" 2> /dev/null || echo "?")
 
 cp "$tmp"/* "$dir"/
+
+# v1's bank generator (the built-in bank), if this version has it
+v1files="v1/mksf2.c v1/mksf2.h v1/gm_tables.h"
+mkdir -p "$tmp/v1bank"
+v1ok=1
+for f in $v1files; do
+    out=$tmp/v1bank/$(basename "$f")
+    if [ -n "$src" ]; then
+        git -C "$src" show "$version:$f" > "$out" 2> /dev/null || v1ok=0
+    elif command -v curl > /dev/null; then
+        curl -fsSL "$url/$version/$f" -o "$out" 2> /dev/null || v1ok=0
+    else
+        wget -q -O "$out" "$url/$version/$f" 2> /dev/null || v1ok=0
+    fi
+done
+if [ $v1ok = 1 ] && grep -q mksf2_bank "$tmp/v1bank/mksf2.h"; then
+    mkdir -p "$dir/v1bank"
+    cp "$tmp"/v1bank/* "$dir/v1bank/"
+else
+    echo "mmidi: $version has no mksf2_bank() in v1; kept the current v1bank/" >&2
+fi
+
 sed "s|^Version: .*|Version: $version (API $new)|" "$dir/README.md" > "$tmp/README.md"
 cp "$tmp/README.md" "$dir/README.md"
 echo "mmidi: API $old -> $new ($version). Rebuild and test."

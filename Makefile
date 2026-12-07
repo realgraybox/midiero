@@ -74,7 +74,16 @@ override CFLAGS += $(ARCH_CFLAGS)
 
 all:  $(TARGET)
 
+# The tables in gm_tables.h use short initializers, which -Wextra warns about.
+# gcc 4.1 and later can switch just that warning off; older ones (some
+# uClibc toolchains) do not know the option, so that file is built without
+# -Wextra instead.
+NO_MFI := $(shell $(CC) -Werror -Wno-missing-field-initializers -c -x c /dev/null -o /dev/null 2>/dev/null && echo yes)
+ifeq ($(NO_MFI),yes)
 mmidi/v1bank/mksf2.o: CFLAGS += -DMKSF2_NO_MAIN -Wno-missing-field-initializers
+else
+mmidi/v1bank/mksf2.o: override CFLAGS := $(filter-out -Wextra -W,$(CFLAGS)) -DMKSF2_NO_MAIN
+endif
 mmidi/v1bank/mksf2.o midiero.o: mmidi/v1bank/mksf2.h
 mmidi/v1bank/mksf2.o: mmidi/v1bank/gm_tables.h
 

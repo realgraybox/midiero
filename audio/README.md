@@ -1,6 +1,6 @@
 # audio
 Single-file audio abstraction (audio.c).
-OSS and TinyALSA backends.
+PulseAudio/PipeWire, OSS and TinyALSA backends.
 Compile-time backend selection.
 
 Contract:
@@ -11,7 +11,80 @@ Contract:
 Backend selection
 Control backends at compile time:
 
+    -DAUDIO_HAVE_PULSE – enable the shared sound-server backend
     -DAUDIO_HAVE_OSS – enable OSS
     -DAUDIO_HAVE_TINYALSA – enable TinyALSA
 
-If both are enabled, OSS is tried first; TinyALSA is the fallback.
+audio_init() tries them in this order: Pulse, OSS, TinyALSA.
+
+Pulse backend
+OSS and TinyALSA open the sound card directly, so other programs
+cannot play while yours runs. The Pulse backend instead sends audio
+to the desktop sound server, which mixes it with every other program.
+
+It speaks the PulseAudio native protocol itself over the server's
+Unix socket. PipeWire serves the same protocol (pipewire-pulse), so
+it works on both. No libpulse, libpipewire or alsa-lib is linked,
+and the program can still be linked with -static (glibc or musl).
+
+Socket lookup: $PULSE_SERVER (unix: paths only), $PULSE_RUNTIME_PATH,
+$XDG_RUNTIME_DIR/pulse/native, /run/user/<uid>/pulse/native,
+/var/run/pulse/native.
+
+Optional settings:
+
+    -DAUDIO_PULSE_APP_NAME="\"name\"" – name shown in the volume mixer
+    -DAUDIO_PULSE_LATENCY_MS=50 – server-side buffer length
+
+audio_write() waits only until the server has room for more audio,
+the same way a write to /dev/dsp waits.
+
+Output delay
+    audio_queued_frames() – frames written but not yet played, in the
+        caller's frames (at the caller's rate, also when resampling),
+        or -1 if the backend cannot tell (Pulse, for now)
+    audio_fragment_frames() – the OSS fragment in caller frames, or 0
+A program that times pictures to the sound (a music visualiser, a
+player with a moving cursor) uses these: what is heard now is what
+was written audio_queued_frames() ago. Many OSS drivers only update
+the delay once per fragment, so smooth it.
+
+OSS fragments: audio.c asks for 16 fragments of 4096 bytes (about
+21 ms at 48 kHz stereo; -DAUDIO_OSS_FRAGMENT=0xMMMMSSSS to change).
+Some drivers pick huge fragments by themselves - ALSA's OSS emulation
+on Intel HDA chose 32 x 512 ms, and after the request 16 x 128 ms -
+and only count a fragment as queued once it is full. audio.c then
+adds the part being filled, so audio_queued_frames() is never less
+than what is really queued; with drivers that do count it, it can be
+up to one fragment more. A program that keeps only a little audio
+queued should therefore keep audio_fragment_frames() more than it
+aims for, or the device may run dry while a fragment is filling.
+-DAUDIO_DEBUG (or -DDEBUG_TIMING) prints the buffer the driver chose.
+
+Closing
+    audio_close() – plays out the buffered audio, then closes
+    audio_drop()  – discards the buffered audio and closes at once
+
+Sample rates
+The caller's rate is always kept: if a device can't run at it,
+audio.c resamples (linear) to the rate the device runs at.
+    Pulse – the sound server resamples
+    OSS – the device may offer another rate; audio.c resamples to it
+    TinyALSA – opens the hardware directly, so only rates the sound
+        chip supports natively work. If the requested rate is refused,
+        the device is opened at 48000 Hz (or 44100 Hz) and audio.c
+        resamples to it
+
+Example: wavplay
+examples/wavplay.c is a small WAV player built on audio.c. It plays
+uncompressed PCM WAV (8 or 16 bit, mono or stereo, any rate) and
+doubles as a test tool for each backend.
+
+    cc -O2 -DAUDIO_HAVE_PULSE -DAUDIO_HAVE_OSS -DAUDIO_HAVE_TINYALSA \
+       -I. examples/wavplay.c audio.c pcm.c -o wavplay -static
+
+    ./wavplay file.wav               # normal backend order
+    ./wavplay -b pulse file.wav      # force one backend
+    ./wavplay -b oss - < file.wav    # read from stdin
+
+Ctrl-C stops playback at once (audio_drop); a second Ctrl-C kills it.

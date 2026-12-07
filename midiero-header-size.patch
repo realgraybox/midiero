@@ -1,0 +1,33 @@
+From e5d7b55ebfeb837c740479dcf69f703f181b71c2 Mon Sep 17 00:00:00 2001
+From: realgraybox <noreply@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 18:18:26 +0100
+Subject: [PATCH] Header line: room for both names and the size
+
+The header buffer (600 bytes) held both 256-byte names, but since the
+size was added to the line (" :: Size: 2 (auto)") the longest possible
+line is 607 bytes, and newer gcc warns (-Wformat-truncation). The
+buffer is now sized from the two names plus 128.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XhEZz9vr4uqgCuxR9QzH3U
+---
+ midiero.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/midiero.c b/midiero.c
+index 0395c92..dfded38 100644
+--- a/midiero.c
++++ b/midiero.c
+@@ -1400,7 +1400,8 @@ int main(int argc, char *argv[]) {
+         // --- ZONE 1: ALWAYS VISIBLE HEADER (Top) ---
+         XSetForeground(display, gc, 0x222222); 
+         XFillRectangle(display, pixmap, gc, 0, 0, W, top_h);
+-        char header_str[600]; // room for both 256-char names
++        // room for both names and the rest of the line
++        char header_str[sizeof g_nuvaerende_midi_navn + sizeof g_nuvaerende_sf2_navn + 128];
+ 
+ 		snprintf(header_str, sizeof(header_str), "  Midiero :: File: %s :: Bank: %s :: Resolution: %dx%d :: Size: %d%s", g_nuvaerende_midi_navn, g_nuvaerende_sf2_navn, W, H, g_size + 1, g_size_manual >= 0 ? "" : " (auto)");
+         
+-- 
+2.43.0
+

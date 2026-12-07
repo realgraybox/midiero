@@ -1400,7 +1400,8 @@ int main(int argc, char *argv[]) {
         // --- ZONE 1: ALWAYS VISIBLE HEADER (Top) ---
         XSetForeground(display, gc, 0x222222); 
         XFillRectangle(display, pixmap, gc, 0, 0, W, top_h);
-        char header_str[600]; // room for both 256-char names
+        // room for both names and the rest of the line
+        char header_str[sizeof g_nuvaerende_midi_navn + sizeof g_nuvaerende_sf2_navn + 128];
 
 		snprintf(header_str, sizeof(header_str), "  Midiero :: File: %s :: Bank: %s :: Resolution: %dx%d :: Size: %d%s", g_nuvaerende_midi_navn, g_nuvaerende_sf2_navn, W, H, g_size + 1, g_size_manual >= 0 ? "" : " (auto)");
         

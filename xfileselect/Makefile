@@ -9,6 +9,7 @@ ifeq ($(findstring x86_64,$(TARGET_MACHINE)),x86_64)
 else ifneq ($(findstring i386,$(TARGET_MACHINE)),)
     ELF_ARCH   = i386
     STATIC = -static
+    CFLAGS += -DCLOCK_MONOTONIC=CLOCK_REALTIME
     CFLAGS += -fno-builtin-pow -fno-builtin-exp
 else ifneq ($(findstring i686,$(TARGET_MACHINE)),)
     ELF_FORMAT = elf32-i386
@@ -26,8 +27,8 @@ OBJS1 = $(SRCS1:.c=.o)
 TARGET  = xfileselect
 TARGET1 = example_main
 
-CFLAGS += -Os -Wall -Wshadow -Wextra -Wno-deprecated-declarations -Wformat=2 \
-          --std=gnu99 -ffunction-sections -fdata-sections -I../xbmfont
+CFLAGS += -Os -Wall -Wshadow -Wextra -Wno-deprecated-declarations \
+          --std=gnu99 -ffunction-sections -fdata-sections -I./xbmfont
           
 
 LDFLAGS += $(STATIC) -Wl,--gc-sections,--sort-common,-s -lX11 -lm
@@ -35,7 +36,6 @@ LDFLAGS += $(STATIC) -Wl,--gc-sections,--sort-common,-s -lX11 -lm
 .PHONY: all clean install
 
 all: $(TARGET) $(TARGET1)
-
 
 $(TARGET): $(OBJS)
 	$(CC) -o $@ $^ $(LDFLAGS)

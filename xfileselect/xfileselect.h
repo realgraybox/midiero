@@ -75,6 +75,8 @@ typedef enum {
  * filter_ext   : Comma-separated extension list, e.g. ".mid,.midi,.cmf".
  *                NULL or "" => no filtering (all files shown).
  * mode         : FC_MODE_FILE to select a file, FC_MODE_DIR to select a directory.
+ *                In FC_MODE_DIR, Enter/click opens a directory and the "."
+ *                entry selects the directory being shown.
  * help_text    : Status-line help text (NULL => built-in default).
  *
  * Returns:

@@ -1,0 +1,4 @@
+DEBUG_TIMING: Pulse stream buffer 120.0 ms (asked 120 ms), server buffer 20.0 ms, requests every 20.0 ms (early requests)
+Audio: Pulse 48000 Hz, 2 channel(s), S16_LE
+Successfully loaded MIDI: onestop.mid
+Active SoundFont reloaded and synchronized: Built-in mmidi Bank (Default)

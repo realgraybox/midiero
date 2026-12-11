@@ -4,11 +4,11 @@ https://github.com/user-attachments/assets/91d5e461-0ca1-4e39-be96-81390f5f4d5e
 
 # midiero
 
-A lightweight, interactive MIDI visualization and music learning tool for Linux. Built from scratch in pure C using **Xlib** for graphics and **TinyALSA** for real-time sound generation via an embedded SoundFont. 
+A lightweight, interactive MIDI visualization and music learning tool for Linux. Built from scratch in pure C using **Xlib** for graphics, with its own SoundFont synthesizer and a built-in General MIDI bank. Sound goes to PulseAudio/PipeWire, OSS or ALSA.
 
 Conceptually inspired by games like *Guitar Hero*, **midiero** focuses on helping users see, hear, and learn music through proper musical notation rather than abstract blocks.
 
-With a fully static build utilizing `uclibc`, the entire application—including its internal SoundFont synthesizer—compiles into a standalone binary of **around 348 KB** (single-threaded; the threaded build with DEBUG_TIMING is about 405 KB), making it exceptionally resource-efficient and portable.
+With a fully static build utilizing `uclibc`, the entire application—including its synthesizer and General MIDI bank—compiles into a standalone binary of **around 250 KB**, making it exceptionally resource-efficient and portable. Ready-made static builds that run on any x86 Linux are on the [releases page](https://github.com/realgraybox/midiero/releases).
 
 Not related to SpyderTL/MidiHero, a Windows practice utility for isolating instrument tracks — midiero is a Linux-native, dependency-free MIDI visualizer with live notation.
 
@@ -46,7 +46,7 @@ midiero is crafted to be completely independent of bloated desktop frameworks (l
 - **Graphics & Input:** Pure X11 / Xlib
 - **Text:** [xbmfont](https://github.com/realgraybox/xbmfont) (bundled in `xbmfont/`, zlib licensed; the fonts are the public-domain X11 misc-fixed fonts): the font is built into the program, so midiero looks the same on every X server, and song and file names in UTF-8 or old 8-bit encodings show right.
 - **MIDI Parsing and Sound Synthesis:** [mmidi](https://github.com/realgraybox/mmidi) (its `v2/` engine, bundled in `mmidi/`, zlib licensed): Standard MIDI files of format 0, 1 and 2 (format 2 sequences back to back) and RIFF RMID, a SoundFont 2 synthesizer with the bank's own per-instrument reverb and chorus, built `.sf2`-only (`-DMM_NO_MODELS`). The built-in bank comes from mmidi's `v1/` bank generator (`mksf2_bank()`, bundled in `mmidi/v1bank/`): the same bank as `mksf2` writes, about 70 KB of code and tables instead of a 487 KB `.sf2`. midiero reads the song's events from mmidi once and runs its own sequencer, so pause, speed and the note display work as before.
-- **Audio Output:** OSS and/or TinyALSA
+- **Audio Output:** [audio](https://github.com/realgraybox/audio) (bundled in `audio/`): PulseAudio/PipeWire (its native protocol, no libpulse), OSS and ALSA directly (TinyALSA). Pulse is tried first, so other programs can play at the same time; then OSS, then ALSA. For OSS and ALSA, `AUDIO_TINYALSA_CARD=1` or `AUDIO_OSS_DEVICE=/dev/dsp1` in the environment picks another card than the default.
 
 ## Installation & Compilation
 
@@ -54,7 +54,8 @@ Ensure you have the X11 development headers installed on your Linux system (e.g.
 
 View the build options in Makefile. 
 A threaded and a non threaded build is possible toggling flag -DTHREAD. Both show the notes in sync with what is heard (the sound card's output delay is compensated). The non threaded build keeps `TARGET_QUEUE_MS` (default 70 ms) of audio queued; raise it on very slow machines. Set `TARGET_FPS` to the monitor refresh rate for the smoothest scrolling.
-OSS only, TinyALSA only or both is possible. If both are compiled in via -DAUDIO_HAVE_OSS -DAUDIO_HAVE_TINYALSA  - the OSS is tried first with TinyALSA as fallback.
+Sound outputs are chosen with -DAUDIO_HAVE_PULSE, -DAUDIO_HAVE_OSS and -DAUDIO_HAVE_TINYALSA (all three by default); they are tried in that order. With Pulse, midiero asks the server for a 120 ms buffer of which it keeps 20 ms itself (-DAUDIO_PULSE_LATENCY_MS, -DAUDIO_PULSE_PERIOD_MS): room above the 70 ms midiero keeps queued.
+`make release` and `make dist` make the release archives; see RELEASING.md.
 `make SMALL_FONTS=1` leaves out the 10x20 font (about 17 KB): large screens then get the 6x13 font doubled, tripled ..., and a full HD window stays at the base size unless `+` is pressed.
 `MASTER_VOLUME` in `midiero.c` sets the synth's level (default 0.7); a look-ahead limiter keeps peaks below -1 dBFS.
 Options for the bundled mmidi (`-DMM_NO_REVERB`, `-DMM_NO_CHORUS`, `-DMAXVOICE=n`) go in `CFLAGS` in the environment, e.g. `CFLAGS="-DMM_NO_CHORUS" make`; see `mmidi/README.md`. i386 builds with SSE2 maths (`CFLAGS="-msse2 -mfpmath=sse"`) get the stack alignment they need from the Makefile.
@@ -72,7 +73,9 @@ Alternatively, pass files directly as command-line arguments:
 ./midiero song.mid custom_bank.sf2
 ```
 
+`./midiero --version` prints the version.
+
 ## License
 
-View license in top of source files.
+midiero is under the zlib license (`LICENSE`), and so are the bundled mmidi, audio, xbmfont and xfileselect. The built-in bank and the fonts are public domain; the TinyALSA part of `audio/` is BSD licensed. `dist/NOTICE` lists what a built binary contains and its licenses.
 

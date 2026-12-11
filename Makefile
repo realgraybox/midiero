@@ -2,6 +2,8 @@ CC   = gcc
 
 BINDIR = /usr/bin
 
+VERSION := $(shell cat VERSION)
+
 TARGET_MACHINE := $(shell $(CC) -dumpmachine)
 
 # i386 with SSE2 maths (CFLAGS="-msse2 -mfpmath=sse" in the environment) needs
@@ -42,7 +44,7 @@ TARGET = midiero
 CFLAGS += -Os -Wall -Wshadow -Wextra -Wno-deprecated-declarations \
 			--std=gnu99 -ffunction-sections -fdata-sections \
 			-I./audio -I./xfileselect -I./mmidi -I./mmidi/v1bank -I./xbmfont -DAUDIO_HAVE_PULSE -DAUDIO_PULSE_APP_NAME="\"midiero\"" -DAUDIO_PULSE_LATENCY_MS=120 -DAUDIO_PULSE_PERIOD_MS=20 -DAUDIO_HAVE_OSS -DAUDIO_HAVE_TINYALSA \
-			-DMM_NO_MODELS -DMM_NO_OSS
+			-DMM_NO_MODELS -DMM_NO_OSS -DMIDIERO_VERSION="\"$(VERSION)\""
 # mmidi (mmidi/): .sf2 banks only, midiero has its own audio output. More
 # options (-DMM_NO_REVERB, -DMM_NO_CHORUS, -DMAXVOICE=n): see mmidi/README.md.
 # The built-in bank is made at start-up by mmidi v1's bank generator
@@ -70,7 +72,7 @@ endif
 # last of all: once CFLAGS is overridden, plain "CFLAGS +=" lines below it are ignored
 override CFLAGS += $(ARCH_CFLAGS)
 
-.PHONY: all clean install
+.PHONY: all clean install release dist
 
 all:  $(TARGET)
 
@@ -96,4 +98,24 @@ install: $(TARGET)
 
 clean:
 	rm -f $(TARGET) $(OBJS)
+	rm -rf build
+
+# Binary release of this build: midiero-VERSION-linux-ARCH-LIBC-LINKAGE.tar.gz
+# and its .sha256, in the top directory, with README, LICENSE, NOTICE,
+# INSTALL, the licenses a static build needs, BUILDINFO and SHA256SUMS.
+# Build from a clean tree at the release tag (make clean first), with the
+# options you want to ship. See RELEASING.md.
+UPX ?= 0
+SHA256SUM ?= sha256sum
+release: $(TARGET)
+	@VERSION="$(VERSION)" CC="$(CC)" O=build STATIC="$(if $(STATIC),1,0)" UPX="$(UPX)" \
+	 SHA256SUM="$(SHA256SUM)" CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)" \
+	 OPTIONS="THREAD=$(THREAD) SMALL_FONTS=$(if $(SMALL_FONTS),$(SMALL_FONTS),0) DEBUG_TIMING=$(if $(DEBUG_TIMING),$(DEBUG_TIMING),0)" \
+	 sh tools/release.sh
+
+# Source archive of what is checked in (git archive), with its .sha256.
+dist:
+	git archive --format=tar --prefix=midiero-$(VERSION)/ HEAD | gzip -9 > midiero-$(VERSION)-src.tar.gz
+	$(SHA256SUM) midiero-$(VERSION)-src.tar.gz > midiero-$(VERSION)-src.tar.gz.sha256
+	@cat midiero-$(VERSION)-src.tar.gz.sha256
 

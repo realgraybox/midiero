@@ -28,6 +28,10 @@
 #include <string.h>
 #include <sys/time.h>
 #include <time.h>
+
+#ifndef MIDIERO_VERSION
+#define MIDIERO_VERSION "(unknown version)"	// set from VERSION by the Makefile
+#endif
 #include <unistd.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -999,10 +1003,15 @@ int main(int argc, char *argv[]) {
 	char* soundfont_path = NULL;
     char* midi_path = NULL;
 
+	if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
+		printf("midiero %s\n", MIDIERO_VERSION);
+		return 0;
+	}
+
 	// Initialize arrays
     for (int i = 0; i < 16; i++) g_channels_enabled[i] = true;
 
-    // 1. Initialize the audio backend (OSS/TinyALSA) immediately
+    // 1. Initialize the audio backend (Pulse/OSS/TinyALSA) immediately
     if (audio_init(SAMPLE_RATE, 2) < 0) {
         fprintf(stderr, "Could not initialize audio\n");
         return 1;
@@ -1056,7 +1065,7 @@ int main(int argc, char *argv[]) {
     // never have to ask the X server for it (a full round trip) every frame.
     XSelectInput(display, window, ExposureMask | KeyPressMask | StructureNotifyMask);
     int win_w = WINDOW_WIDTH, win_h = WINDOW_HEIGHT;
-    XStoreName(display, window, "Midiero - The Interactive MIDI player");
+    XStoreName(display, window, "Midiero " MIDIERO_VERSION " - The Interactive MIDI player");
     
     XMapWindow(display, window);
     set_window_icon(display, window);

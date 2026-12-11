@@ -99,6 +99,23 @@ audio.c resamples (linear) to the rate the device runs at.
         the device is opened at 48000 Hz (or 44100 Hz) and audio.c
         resamples to it
 
+Sound card
+Pulse plays on the card the sound server uses. OSS and TinyALSA open
+a card themselves; audio.c picks it in this order:
+    1. the environment, if set (then only that one):
+           AUDIO_TINYALSA_CARD=1 (a number, or a name such as PCH)
+           AUDIO_TINYALSA_DEVICE=0
+           AUDIO_OSS_DEVICE=/dev/dsp1
+    2. the default card in the ALSA configuration, /etc/asound.conf
+       then ~/.asoundrc: defaults.pcm.card and defaults.pcm.device,
+       or a pcm.!default block or string naming a card or "hw:1,0".
+       Sound wizards (such as Puppy's) write this.
+    3. every playback device that exists, cards 0-7, in order
+       (/dev/snd/pcmC*D*p for TinyALSA, /dev/dsp, /dev/dsp1 ... for OSS)
+ALSA's OSS emulation names card N /dev/dspN (card 0 is /dev/dsp).
+The line "Audio: TinyALSA hw:1,0, ..." or "Audio: OSS /dev/dsp1, ..."
+says which device was opened.
+
 Example: wavplay
 examples/wavplay.c is a small WAV player built on audio.c. It plays
 uncompressed PCM WAV (8 or 16 bit, mono or stereo, any rate) and

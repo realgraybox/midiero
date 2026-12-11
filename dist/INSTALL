@@ -1,0 +1,44 @@
+midiero binary
+
+    midiero      MIDI player that shows the music as notes on a staff
+                 (or as falling blocks), with a built-in General MIDI bank
+
+It needs an X11 desktop. Sound goes to PulseAudio/PipeWire, else OSS
+(/dev/dsp), else ALSA directly. BUILDINFO tells how it was built.
+
+The static build runs on any 32-bit or 64-bit x86 Linux with X11; it
+needs no libraries. (A 64-bit kernel must be able to run 32-bit programs,
+which nearly all are.)
+
+Install
+-------
+Copy the program to a directory in your PATH, e.g.
+
+    cp midiero /usr/local/bin/
+
+or, for ~/bin:
+
+    mkdir -p ~/bin && cp midiero ~/bin/
+
+Check the download first, if you like:
+
+    sha256sum -c midiero-*.tar.gz.sha256      (the archive)
+    sha256sum -c SHA256SUMS                   (the program, once unpacked)
+
+Use
+---
+    midiero                       pick a song in the file chooser
+    midiero song.mid              play a song
+    midiero song.mid bank.sf2     with another SoundFont
+
+Space plays and pauses, Up/Down change the speed, T switches between
+notes and blocks, L loads another song, F another SoundFont, Q quits.
+See README.md for all the keys.
+
+Sound card: with OSS or ALSA, AUDIO_TINYALSA_CARD=1 or
+AUDIO_OSS_DEVICE=/dev/dsp1 in the environment picks another card.
+
+License
+-------
+midiero is under the zlib license (LICENSE). NOTICE lists all the code in
+it, its licenses, and where to get the complete source.

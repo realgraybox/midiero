@@ -1,0 +1,84 @@
+midiero - notices for the binary
+
+The program midiero is built from the midiero source and the code listed
+below. All of it is under the zlib license, BSD or public domain, except
+the C library and Xlib in static builds (see below).
+
+Source code
+-----------
+The complete source this program was built from is the midiero
+repository at the tag named in BUILDINFO:
+
+    https://github.com/realgraybox/midiero
+
+and the source archive attached to the same release
+(midiero-<version>-src.tar.gz). It includes the Makefile used to build
+it; BUILDINFO records the compiler and options.
+
+Code in the program
+-------------------
+midiero's own code (midiero.c)
+    Copyright (C) 2026 M. Glargaard, aka graybox. zlib license (LICENSE).
+
+mmidi (MIDI files and SoundFont 2 synthesizer; realgraybox/mmidi)
+    Copyright (c) 2026 M. Glargaard, aka realgraybox. zlib license.
+    The built-in General MIDI bank is made at start-up by mmidi's v1 bank
+    generator: synthesized waves, no recorded samples, public domain.
+    Its sound was matched by ear and by measurement to TimGM6mb (Tim
+    Brechbill), used as the reference; the preset layout of the hand-made
+    instruments follows HuaJi Minimum. Thanks to both.
+
+audio (sound output; realgraybox/audio)
+    Copyright (C) 2026 M. Glargaard, aka graybox. zlib license.
+    Its TinyALSA part (pcm.c, pcm.h, asoundlib.h, asound.h) is
+    Copyright 2011, The Android Open Source Project, under the BSD license
+    below.
+
+xfileselect (file chooser; realgraybox/xfileselect)
+    Copyright (C) 2026 M. Glargaard, aka graybox. zlib license.
+
+xbmfont (on-screen text; realgraybox/xbmfont)
+    Copyright (c) 2026 M. Glargaard, aka realgraybox. zlib license.
+    The 6x13 and 10x20 fonts are the X11 misc-fixed fonts, public domain.
+
+X11 client libraries (static builds only)
+    libX11 and, depending on the toolchain, libxcb, libXau, libXdmcp:
+    MIT/X11 licenses, notices in licenses/X11-libs.txt.
+
+The C library (static builds only)
+    Static builds contain parts of the C library they were linked with
+    (uClibc or glibc; BUILDINFO says which version), under the GNU Lesser
+    General Public License 2.1 (licenses/LGPL-2.1.txt). Because the
+    complete source of the program is available (above), you can rebuild
+    and relink it with a modified C library. The C library's own source
+    is available from its project, and for the uClibc release it is also
+    attached to the release on GitHub.
+
+Dynamic builds use the system's C library and Xlib and contain neither.
+
+TinyALSA license
+----------------
+Copyright 2011, The Android Open Source Project
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of The Android Open Source Project nor the names of
+      its contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY The Android Open Source Project ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL The Android Open Source Project BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.

@@ -979,7 +979,7 @@ static void *audio_thread(void *arg) {
 
         // Blocks until the device has room: this paces the thread
         if (audio_write(sample_buffer, BUFFER_SIZE) < 0) {
-            perror("audio_write");
+            fprintf(stderr, "midiero: audio output failed; stopping\n"); // audio.c has said why (errno is not set)
             audio_error = 1;
             running = false;
             break;
@@ -1326,7 +1326,7 @@ int main(int argc, char *argv[]) {
 
             double write_start_ms = get_monotonic_ms();
             if (audio_write(sample_buffer, CHUNK_FRAMES) < 0) {
-                perror("audio_write");
+                fprintf(stderr, "midiero: audio output failed; stopping\n"); // audio.c has said why (errno is not set)
                 running = false;
                 break;
             }

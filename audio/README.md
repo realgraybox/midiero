@@ -37,9 +37,15 @@ Optional settings:
     -DAUDIO_PULSE_LATENCY_MS=50 – server-side buffer length
     -DAUDIO_PULSE_PERIOD_MS=20 – how much the server takes at a time
         (default: the server decides from the buffer length)
+    -DAUDIO_PULSE_STALL_MS=2000 – how long a write waits for room
 
 audio_write() waits only until the server has room for more audio,
-the same way a write to /dev/dsp waits.
+the same way a write to /dev/dsp waits. If the server takes nothing
+for AUDIO_PULSE_STALL_MS, it is not playing - typically another
+program has the sound card to itself (an old SDL 1 player using ALSA
+or OSS directly) - and audio_write() fails instead of waiting forever.
+audio_close() then skips playing out the buffer, which would also wait
+forever.
 
 Output delay
     audio_queued_frames() – frames written but not yet played, in the

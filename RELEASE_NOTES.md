@@ -1,4 +1,4 @@
-# midiero 1.1.0
+# midiero 1.1.1
 
 midiero plays MIDI files and shows the music as it sounds: as notes on a
 treble and bass staff, or as falling blocks. Mute or solo any channel,
@@ -10,13 +10,18 @@ synthesizer and General MIDI bank built in.
 
 | file | for |
 |---|---|
-| `midiero-1.1.0-linux-i386-uclibc-static.tar.gz` | any 32-bit or 64-bit x86 Linux with X11: static, needs no libraries |
-| `midiero-1.1.0-src.tar.gz` | the source it was built from |
+| `midiero-1.1.1-linux-i386-uclibc-static.tar.gz` | any 32-bit or 64-bit x86 Linux with X11: static, needs no libraries |
+| `midiero-1.1.1-src.tar.gz` | the source it was built from |
 | `*.sha256` | SHA-256 checksum of each archive: `sha256sum -c FILE.sha256` |
 | `uClibc-*.tar.*` | the source of the C library in the static build (LGPL) |
 
 The binary archive holds `midiero` (about 250 KB), INSTALL, README,
 NOTICE, the licenses, BUILDINFO (how it was built) and SHA256SUMS.
+
+## What's new since 1.1.0
+ 
+- Folders on overlayfs, XFS and btrfs (e.g. Puppy Linux) can be browsed in
+  the 32-bit build; symlinked files show as files.
 
 ## What's new since 1.0.0
 

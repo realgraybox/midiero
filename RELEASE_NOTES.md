@@ -14,6 +14,7 @@ synthesizer and General MIDI bank built in.
 | `midiero-1.1.1-src.tar.gz` | the source it was built from |
 | `*.sha256` | SHA-256 checksum of each archive: `sha256sum -c FILE.sha256` |
 | `uClibc-*.tar.*` | the source of the C library in the static build (LGPL) |
+| `midiero-1.1.1-i386.pet` | Puppy Linux: installs midiero with a menu entry and icon |
 
 The binary archive holds `midiero` (about 250 KB), INSTALL, README,
 NOTICE, the licenses, BUILDINFO (how it was built) and SHA256SUMS.

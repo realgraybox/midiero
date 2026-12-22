@@ -1,4 +1,5 @@
-<img width="512" height="336" alt="xfileselect" src="https://github.com/user-attachments/assets/c3eb81ad-0348-4e0a-8eb4-d4169ac4b6cf" />
+<img width="456" height="325" alt="xfileselect" src="https://github.com/user-attachments/assets/e6c8d079-fdbf-4db8-932e-6bd0a51279d7" />
+
 
 # xfileselect
 
@@ -15,8 +16,6 @@ A tiny, single-file X11 file/directory chooser for C programs.
 ## Example usage
 
 ```c
-// example_main.c
-
 // Optional: override visual defaults before including the implementation
 #define FC_DEFAULT_WIDTH   400
 #define FC_DEFAULT_HEIGHT  500
@@ -34,7 +33,7 @@ int main(void) {
         "Select a MIDI file",         // header text (shown above file list)
         ".mid,.midi,.cmf",            // extension filter (NULL or "" => all)
         FC_MODE_FILE,                 // FC_MODE_FILE or FC_MODE_DIR
-        "[q/Esc]: Cancel [Enter]: Open"  // status/help line
+        "[Esc]: Cancel [Enter]: Open"    // status/help line
     );
 
     if (path) {
@@ -51,20 +50,54 @@ int main(void) {
 Build (the bundled `xbmfont/` must be on the include path):
 
 ```bash
-gcc -I./xbmfont example_main.c -o example_main -lX11
+gcc -I./xbmfont myprogram.c -o myprogram -lX11
 ```
 
-or just `make`. `./example_main 2` shows the dialog at double size.
+## Trying it out
+
+`make` builds two example programs, one per mode. Both print the chosen path
+(exit status 0) or say that nothing was chosen (exit status 1), and start in
+the given folder or else the current one:
+
+```bash
+./example_file                    # choose a file
+./example_file -f .mid,.midi ~    # only these types (and folders)
+./example_dir /usr                # choose a folder
+./example_dir -s 2 /usr           # at double size
+```
+
+They are rebuilt by `make` when `xfileselect.c` changes, so they are handy for
+testing changes. Some folders worth a look: `/`, `/dev`, one without read
+permission, one with a broken symlink, and one that is deleted while it is
+shown (`..` should lead to the nearest parent still there).
 
 ## Features
 
 - **Modes**
   - `FC_MODE_FILE`: navigate directories, select a file.
-  - `FC_MODE_DIR`: navigate directories, select a directory. Enter/click opens a
-    directory; the `.` entry at the top ("<choose this folder>") selects the one shown.
+  - `FC_MODE_DIR`: navigate directories, select a directory. Only directories are
+    listed; `[Choose this folder]` at the top selects the one shown.
+- **Keys and mouse**
+
+  | Action | Input |
+  |---|---|
+  | Move | Up/Down, Page Up/Down, Home/End, mouse wheel |
+  | Select | click |
+  | Open a folder or choose a file | Enter, or double click (`FC_DOUBLE_CLICK_MS`, default 400) |
+  | Up one folder (the one left is selected) | Backspace, or open `..` |
+  | Jump to a name | type its first letters (`FC_TYPE_MS`, default 1000 between letters); the same letter again finds the next |
+  | Show or hide names starting with `.` | Ctrl+H (hidden at first) |
+  | Cancel | Esc |
+
+- **Listing**: the current path is shown above the list, directories come before
+  files, and what is left out is counted at the right ("12 files not shown,
+  3 hidden").
 - **Large directories**: no limit on the number of entries; file sizes are read
   only for the rows on screen. A resize is redrawn once the size has settled
   (`FC_RESIZE_SETTLE_MS`, default 80).
+- **Errors** (a folder that can't be read or opened, a file that is gone) are
+  shown in the status line until the next key or click. If the start folder
+  can't be used, the dialog opens in the current folder, `$HOME` or `/`.
 - **Filtering**
   - Comma-separated extensions, e.g. `".mid,.midi,.cmf"`.
   - Directories are always shown.
@@ -86,7 +119,8 @@ or just `make`. `./example_main 2` shows the dialog at double size.
 
 - `xfileselect.h` – public API (`FCMode`, `x11_filechooser()`, `x11_filechooser_font()`).
 - `xfileselect.c` – implementation (include once per project).
-- `example_main.c` – minimal example program.
+- `example_file.c` – example: choose a file.
+- `example_dir.c` – example: choose a folder.
 - `xbmfont/` – the bundled font library (`xbmfont.h`, the 6x13 font, its licence).
 
 ## Building your own program

@@ -71,13 +71,16 @@ typedef enum {
  *
  * start_path   : Initial directory (NULL => current working directory).
  * title        : Window title for WM (NULL => "Filechooser").
- * header_text  : Text shown in header above file list (NULL => no header).
+ * header_text  : Text shown in header above file list (NULL => none). The
+ *                current path is always shown below it.
  * filter_ext   : Comma-separated extension list, e.g. ".mid,.midi,.cmf".
  *                NULL or "" => no filtering (all files shown).
  * mode         : FC_MODE_FILE to select a file, FC_MODE_DIR to select a directory.
- *                In FC_MODE_DIR, Enter/click opens a directory and the "."
- *                entry selects the directory being shown.
- * help_text    : Status-line help text (NULL => built-in default).
+ *                In FC_MODE_DIR files are not listed; Enter/double click opens
+ *                a directory and "[Choose this folder]" at the top selects the
+ *                one being shown.
+ * help_text    : Status-line help text (NULL => built-in default). Esc is the
+ *                only cancel key: letters, "q" too, jump to a name.
  *
  * Returns:
  *   malloc'd string with the selected path on success,

@@ -6,16 +6,7 @@ slow a song down without changing its pitch, and see which instrument
 each channel plays. One small program for X11 on Linux, with its own
 synthesizer and General MIDI bank built in.
 
-## Downloads
-
-| file | for |
-|---|---|
-| `midiero-1.1.2-linux-i386-musl-static.tar.gz` | any 32-bit or 64-bit x86 Linux with X11: static, needs no libraries |
-| `midiero-1.1.2-src.tar.gz` | the source it was built from |
-| `*.sha256` | SHA-256 checksum of each archive: `sha256sum -c FILE.sha256` |
-
-The binary archive holds `midiero` (about 280 KB), INSTALL, README,
-NOTICE, the licenses, BUILDINFO (how it was built) and SHA256SUMS.
+There are no ready-made binaries: see README.md for how to build it.
 
 ## What's new since 1.1.1
 
@@ -30,7 +21,7 @@ NOTICE, the licenses, BUILDINFO (how it was built) and SHA256SUMS.
 - A silence of more than 32 seconds inside a song, as damaged files can
   have, is shortened.
 - An updated file chooser.
-- The static build is now made with musl instead of uClibc.
+- Static builds are now made with musl instead of uClibc.
 
 ## What's new since 1.1.0
  
@@ -90,5 +81,5 @@ NOTICE, the licenses, BUILDINFO (how it was built) and SHA256SUMS.
 midiero's own code is under the zlib license, and so are the bundled
 mmidi, audio, xbmfont and xfileselect. The built-in bank and the fonts are
 public domain; the TinyALSA part of the sound output is BSD licensed. The
-static build also contains musl (MIT) and Xlib (MIT/X11). NOTICE in the
-archive lists all the code in it and its licenses.
+static build also contains musl (MIT) and Xlib (MIT/X11). `dist/NOTICE`
+lists all the code in it and its licenses.

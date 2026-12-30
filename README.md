@@ -6,7 +6,7 @@ A lightweight, interactive MIDI visualization and music learning tool for Linux.
 
 Conceptually inspired by games like *Guitar Hero*, **midiero** focuses on helping users see, hear, and learn music through proper musical notation rather than abstract blocks.
 
-With a fully static build made with [i386-musl-kit](https://github.com/realgraybox/i386-musl-kit) (`make CC=i386-musl-gcc`), the entire application—including its synthesizer and General MIDI bank—compiles into a standalone binary of **around 280 KB**, making it exceptionally resource-efficient and portable. Ready-made static builds that run on any x86 Linux are on the [releases page](https://github.com/realgraybox/midiero/releases).
+With a fully static build made with [i386-musl-kit](https://github.com/realgraybox/i386-musl-kit) (`make CC=i386-musl-gcc`), the entire application—including its synthesizer and General MIDI bank—compiles into a standalone binary of **around 280 KB**, making it exceptionally resource-efficient and portable. Such a binary runs on any x86 Linux with X11. There are no ready-made downloads: [building it](#installation--compilation) takes a few seconds.
 
 Not related to SpyderTL/MidiHero, a Windows practice utility for isolating instrument tracks — midiero is a Linux-native, dependency-free MIDI visualizer with live notation.
 
@@ -48,12 +48,32 @@ midiero is crafted to be completely independent of bloated desktop frameworks (l
 
 ## Installation & Compilation
 
-Ensure you have the X11 development headers installed on your Linux system (e.g., `libx11-dev` on Debian/Ubuntu).
+You need gcc, make and the X11 development files (Debian/Ubuntu: `sudo apt install build-essential libx11-dev`; Puppy Linux: load the devx SFS).
 
-View the build options in Makefile. 
+```bash
+git clone https://github.com/realgraybox/midiero
+cd midiero
+make
+./midiero
+```
+
+Without git: choose **Code > Download ZIP** on GitHub, unpack it and run `make` in the `midiero-main` folder. `sudo make install` puts midiero in `/usr/bin`.
+
+**One small file for any x86 Linux:** build [i386-musl-kit](https://github.com/realgraybox/i386-musl-kit) once (about 3 minutes), then
+
+```bash
+export PATH=/path/to/i386-musl/bin:$PATH
+make clean
+make CC=i386-musl-gcc
+```
+
+### Build options
+
+They are in the Makefile. Run `make clean` before changing them.
+
 A threaded and a non threaded build is possible toggling flag -DTHREAD. Both show the notes in sync with what is heard (the sound card's output delay is compensated). The non threaded build keeps `TARGET_QUEUE_MS` (default 70 ms) of audio queued; raise it on very slow machines. Set `TARGET_FPS` to the monitor refresh rate for the smoothest scrolling.
 Sound outputs are chosen with -DAUDIO_HAVE_PULSE, -DAUDIO_HAVE_OSS and -DAUDIO_HAVE_TINYALSA (all three by default); they are tried in that order. With Pulse, midiero asks the server for a 120 ms buffer of which it keeps 20 ms itself (-DAUDIO_PULSE_LATENCY_MS, -DAUDIO_PULSE_PERIOD_MS): room above the 70 ms midiero keeps queued.
-`make release` and `make dist` make the release archives; see RELEASING.md.
+`make release` and `make dist` pack a binary with its licenses, and the source, for passing on; see RELEASING.md.
 `make SMALL_FONTS=1` leaves out the 10x20 font (about 17 KB): large screens then get the 6x13 font doubled, tripled ..., and a full HD window stays at the base size unless `+` is pressed.
 `MASTER_VOLUME` in `midiero.c` sets the synth's level (default 0.7); a look-ahead limiter keeps peaks below -1 dBFS.
 Options for the bundled mmidi (`-DMM_NO_REVERB`, `-DMM_NO_CHORUS`, `-DMAXVOICE=n`) go in `CFLAGS` in the environment, e.g. `CFLAGS="-DMM_NO_CHORUS" make`; see `mmidi/README.md`. i386 builds with SSE2 maths (`CFLAGS="-msse2 -mfpmath=sse"`) get the stack alignment they need from the Makefile.

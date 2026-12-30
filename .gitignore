@@ -1,0 +1,11 @@
+# midiero build output
+*.o
+*.obj
+midiero
+
+/archive
+
+# make release / make dist
+/build
+/midiero-*.tar.gz
+/midiero-*.tar.gz.sha256
